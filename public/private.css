@@ -1,0 +1,32 @@
+/* 비공개 영역 전용. 화면 표시만 담당하며, 접근 차단은 서버가 한다. */
+[hidden] { display: none !important; }
+.boundary {
+  padding: 14px 20px;
+  text-align: center;
+  font-weight: 700;
+  color: #0d0d0d;
+  background: repeating-linear-gradient(45deg, #ffdf00, #ffdf00 14px, #e6c800 14px, #e6c800 28px);
+}
+.private { padding: 30px; background: #141208; border-bottom: 4px solid #ffdf00; scroll-margin-top: 50px; }
+.private h2 { color: #fff; margin: 6px 0 10px; }
+.private h3 { color: #fff; margin-bottom: 10px; font-size: 1rem; }
+.private p { margin: 8px 0; }
+.private .hint { color: #bbb; font-size: 0.85rem; }
+.private .notice { color: #ffdf00; font-weight: 700; min-height: 1.4em; }
+.private .box { margin-top: 20px; padding: 18px; border: 1px solid #4a4318; background: #0f0f0c; max-width: 760px; }
+.private label { display: block; margin: 10px 0; font-size: 0.9rem; }
+.private input, .private textarea {
+  display: block; width: 100%; margin-top: 4px; padding: 8px;
+  background: #1a1a1a; color: #fff; border: 1px solid #555; font: inherit;
+}
+.private button {
+  margin-top: 8px; padding: 9px 16px; cursor: pointer;
+  background: #ffdf00; color: #0d0d0d; border: 0; font: inherit; font-weight: 700;
+}
+.private button:disabled { opacity: 0.5; cursor: wait; }
+.private .plain { list-style: none; }
+.private .plain li { padding: 12px 0; border-bottom: 1px solid #333; overflow-wrap: anywhere; }
+.private .body-text { white-space: pre-wrap; }
+.private code, .private pre { font-family: monospace; font-size: 0.75rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+.private pre { max-height: 360px; overflow: auto; margin-top: 10px; }
+.private summary { cursor: pointer; }
