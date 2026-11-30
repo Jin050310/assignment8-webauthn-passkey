@@ -13,6 +13,53 @@ function takeInvite() {
   $('private').scrollIntoView();
 }
 
+// ---- 화면 편의 기능: 밝은 화면, 현재 위치 표시, 읽기 막대, 맨 위로 ----
+// localStorage 에는 화면 색 선택만 저장한다. 저장이 막혀 있어도 화면은 동작한다.
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $('theme').textContent = theme === 'light' ? '🌙 어둡게' : '☀ 밝게';
+}
+
+function setupTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem('theme'); } catch {}
+  setTheme(saved === 'light' ? 'light' : 'dark');
+  $('theme').hidden = false;
+  $('theme').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    setTheme(next);
+    try { localStorage.setItem('theme', next); } catch {}
+  });
+}
+
+function showPosition() {
+  const root = document.documentElement;
+  const max = root.scrollHeight - root.clientHeight;
+  $('progress').style.transform = `scaleX(${max > 0 ? Math.min(window.scrollY / max, 1) : 0})`;
+  $('to-top').hidden = window.scrollY < 300;
+
+  const links = [...document.querySelectorAll('.nav-links a')];
+  const target = (link) => $(link.hash.slice(1)).getBoundingClientRect();
+  const line = document.querySelector('.navbar').offsetHeight + 24;
+  let current = links.filter((link) => target(link).top <= line).pop();
+  // 맨 아래에서는 위까지 올라오지 못하는 섹션이 있으므로, 누른 메뉴나 마지막 메뉴를 표시한다.
+  if (max > 0 && window.scrollY >= max - 2) {
+    current = links.find((link) => link.hash === location.hash && target(link).top >= 0) || links.at(-1);
+  }
+  for (const link of links) {
+    if (link === current) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  }
+}
+
+setupTheme();
+window.addEventListener('scroll', showPosition, { passive: true });
+window.addEventListener('resize', showPosition);
+window.addEventListener('hashchange', showPosition);
+// 로그인·로그아웃으로 문서 길이가 바뀔 때도 다시 계산한다.
+new ResizeObserver(showPosition).observe(document.body);
+showPosition();
+
 // ---- base64url 변환 ----
 const toBytes = (text) => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
 const toText = (buffer) =>
