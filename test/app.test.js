@@ -4,7 +4,6 @@ import { after, before, beforeEach, test } from 'node:test';
 import { createApp } from '../lib/app.js';
 import { loadConfig } from '../lib/config.js';
 import { openLocal } from '../lib/db.js';
-import { createInvite, hashCode, listInvites, normalizeCode, revokeInvite, MAX_LIVE } from '../lib/invite.js';
 import { LIMITS } from '../lib/ratelimit.js';
 import { createAuthenticator } from './authenticator.js';
 
@@ -24,7 +23,6 @@ after(async () => {
 });
 beforeEach(async () => {
   await db.query('DELETE FROM rate_limits');
-  await db.query('DELETE FROM invites');
 });
 
 function client() {
@@ -47,14 +45,11 @@ function client() {
   return { call, get cookie() { return cookie; }, set cookie(v) { cookie = v; } };
 }
 
-const invite = async () => (await createInvite(db, { issuedBy: 'test' })).code;
 const authenticator = () => createAuthenticator(config);
 const count = async (table) => (await db.query(`SELECT count(*)::int AS n FROM ${table}`)).rows[0].n;
 
 async function signup(username, c = client(), key = authenticator()) {
-  const o = await c.call('POST', '/api/register/options', {
-    inviteCode: await invite(), username, passkeyName: '첫 번째',
-  });
+  const o = await c.call('POST', '/api/register/options', { username, passkeyName: '첫 번째' });
   assert.equal(o.status, 200);
   const v = await c.call('POST', '/api/register/verify', { flowId: o.body.flowId, response: key.register(o.body.options) });
   assert.equal(v.status, 201);
@@ -94,7 +89,7 @@ test('로그인하지 않으면 모든 비공개 API 가 401', async () => {
 
 test('등록: 챌린지는 매번 다르고, 공개키만 저장된다', async () => {
   const c = client();
-  const input = { inviteCode: await invite(), username: 'regone', passkeyName: '노트북' };
+  const input = { username: 'regone', passkeyName: '노트북' };
   const a = await c.call('POST', '/api/register/options', input);
   const b = await c.call('POST', '/api/register/options', input);
   assert.notEqual(a.body.options.challenge, b.body.options.challenge);
@@ -111,70 +106,53 @@ test('등록: 챌린지는 매번 다르고, 공개키만 저장된다', async (
   assert.equal(again.body.error, 'challenge_invalid');
 });
 
-test('등록 취소: 챌린지를 지우고 계정, 패스키, 코드 사용이 남지 않는다', async () => {
+test('등록 취소: 챌린지를 지우고 계정과 패스키가 남지 않는다', async () => {
   const c = client();
   const before = [await count('users'), await count('credentials')];
-  const o = await c.call('POST', '/api/register/options', { inviteCode: await invite(), username: 'cancel', passkeyName: 'x' });
+  const o = await c.call('POST', '/api/register/options', { username: 'cancel', passkeyName: 'x' });
   await c.call('POST', '/api/register/cancel', { flowId: o.body.flowId });
   assert.deepEqual([await count('users'), await count('credentials')], before);
   const kept = await db.query('SELECT 1 FROM challenges WHERE flow_id = $1', [o.body.flowId]);
   assert.equal(kept.rows.length, 0);
-  assert.equal((await listInvites(db))[0].status, '사용 가능');
 });
 
-test('초대 코드: 틀림, 만료, 사용됨, 취소는 같은 응답', async () => {
-  const c = client();
-  const attempt = (inviteCode) => c.call('POST', '/api/register/options', { inviteCode, username: 'nobody', passkeyName: 'x' });
-  const expired = await invite();
-  await db.query("UPDATE invites SET expires_at = now() - interval '1 second' WHERE code_hash = $1", [hashCode(normalizeCode(expired))]);
-  const revoked = await createInvite(db, { issuedBy: 'test' });
-  assert.equal(await revokeInvite(db, revoked.id), true);
-  const used = await invite();
-  await db.query('UPDATE invites SET used_at = now() WHERE code_hash = $1', [hashCode(normalizeCode(used))]);
-  const responses = [];
-  for (const code of ['AAAA-AAAA-AAAA', 'bad', undefined, expired, revoked.code, used]) responses.push(await attempt(code));
-  for (const r of responses) assert.deepEqual([r.status, r.body], [403, responses[0].body]);
-});
-
-test('초대 코드: 해시만 저장, 헷갈리는 글자 없음, 살아 있는 개수 상한', async () => {
-  const codes = [];
-  for (let i = 0; i < MAX_LIVE; i++) codes.push(await invite());
-  await assert.rejects(invite());
-  for (const code of codes) assert.match(code, /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
-  const stored = JSON.stringify((await db.query('SELECT * FROM invites')).rows);
-  for (const code of codes) assert.ok(!stored.includes(normalizeCode(code)));
-});
-
-test('초대 코드: 동시에 가입을 마쳐도 한 명만 성공하고, 실패한 가입은 코드를 쓰지 않는다', async () => {
-  const code = await invite();
-  const start = async (username) => {
+test('같은 아이디로 동시에 가입을 마쳐도 한 명만 성공하고, 실패한 가입은 계정을 남기지 않는다', async () => {
+  const start = async () => {
     const c = client();
     const key = authenticator();
-    const o = await c.call('POST', '/api/register/options', { inviteCode: code, username, passkeyName: 'x' });
+    const o = await c.call('POST', '/api/register/options', { username: 'racer', passkeyName: 'x' });
     return { c, key, o };
   };
-  // 서명 출처가 틀린 실패 가입 -> 코드는 남아 있어야 한다.
-  const bad = await start('failed');
+  const bad = await start();
   const failed = await bad.c.call('POST', '/api/register/verify', {
     flowId: bad.o.body.flowId, response: bad.key.register(bad.o.body.options, { origin: 'https://evil.example' }),
   });
-  assert.equal(failed.status, 400);
-  assert.equal((await listInvites(db))[0].status, '사용 가능');
+  assert.deepEqual([failed.status, failed.setCookie], [400, null]);
 
-  const racers = await Promise.all(['racer1', 'racer2', 'racer3'].map(start));
+  const racers = await Promise.all([start(), start(), start()]);
   const results = await Promise.all(racers.map(({ c, key, o }) =>
     c.call('POST', '/api/register/verify', { flowId: o.body.flowId, response: key.register(o.body.options) })));
-  assert.deepEqual(results.map((r) => r.status).sort(), [201, 403, 403]);
-  const r = await db.query("SELECT count(*)::int AS n FROM users WHERE username LIKE 'racer%'");
+  assert.deepEqual(results.map((r) => r.status).sort(), [201, 409, 409]);
+  const r = await db.query(
+    "SELECT count(*)::int AS n FROM credentials c JOIN users u ON u.id = c.user_id WHERE username = 'racer'");
   assert.equal(r.rows[0].n, 1);
-  assert.ok((await listInvites(db))[0].used_by.startsWith('racer'));
+});
+
+test('가입도 시도 횟수를 제한한다', async () => {
+  const statuses = [];
+  for (let i = 0; i <= LIMITS.register.ip; i++) {
+    const r = await client().call('POST', '/api/register/options', { username: `limit${i}`, passkeyName: 'x' });
+    statuses.push(r.status);
+  }
+  assert.equal(statuses.filter((s) => s === 200).length, LIMITS.register.ip);
+  assert.equal(statuses.at(-1), 429);
 });
 
 test('가입 요청의 role, id 같은 값은 무시한다', async () => {
   const c = client();
   const key = authenticator();
   const forced = '11111111-1111-1111-1111-111111111111';
-  const o = await c.call('POST', '/api/register/options', { inviteCode: await invite(), username: 'roleuser', passkeyName: 'x', role: 'admin', userId: forced });
+  const o = await c.call('POST', '/api/register/options', { username: 'roleuser', passkeyName: 'x', role: 'admin', userId: forced });
   await c.call('POST', '/api/register/verify', { flowId: o.body.flowId, response: key.register(o.body.options), role: 'admin', userId: forced });
   const me = await c.call('GET', '/api/me');
   assert.notEqual(me.body.userId, forced);

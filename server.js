@@ -1,11 +1,10 @@
-// 내 PC 개발 서버. `npm run dev -- --invite` 로 실행하면 초대 링크를 콘솔에 한 번 보여준다.
+// 내 PC 개발 서버. `npm run dev` 로 실행한다.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { createApp } from './lib/app.js';
 import { loadConfig } from './lib/config.js';
 import { openLocal } from './lib/db.js';
-import { createInvite } from './lib/invite.js';
 
 const port = Number(process.env.PORT || 3000);
 const config = loadConfig({ PORT: String(port) });
@@ -36,12 +35,3 @@ createServer(async (req, res) => {
   res.setHeader('Content-Type', `${file[1]}; charset=utf-8`);
   res.end(await readFile(new URL(`./public/${file[0]}`, import.meta.url)));
 }).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));
-
-if (process.argv.includes('--invite')) {
-  try {
-    const invite = await createInvite(db, { issuedBy: 'local-console' });
-    console.log(`초대 링크(한 번만 표시): ${config.origin}/#invite=${invite.code}`);
-  } catch (e) {
-    console.log(`초대 링크를 만들지 못했습니다: ${e.message}`);
-  }
-}

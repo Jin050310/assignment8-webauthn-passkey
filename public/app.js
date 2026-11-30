@@ -2,17 +2,6 @@
 const $ = (id) => document.getElementById(id);
 const notice = (text) => { $('notice').textContent = text; };
 
-// 초대 코드는 주소의 # 뒤에서 읽고 바로 지운다. # 뒤는 서버로 전송되지 않는다.
-let inviteCode = null;
-function takeInvite() {
-  const match = location.hash.match(/^#invite=([A-Za-z0-9-]{1,40})$/);
-  if (!match) return;
-  inviteCode = match[1];
-  history.replaceState(null, '', `${location.pathname}#private`);
-  $('signup').hidden = false;
-  $('private').scrollIntoView();
-}
-
 // ---- 화면 편의 기능: 밝은 화면, 현재 위치 표시, 읽기 막대, 맨 위로 ----
 // localStorage 에는 화면 색 선택만 저장한다. 저장이 막혀 있어도 화면은 동작한다.
 function setTheme(theme) {
@@ -70,10 +59,9 @@ const LOGGED = /^\/api\/(register|login|logout|passkeys\/(options|verify))/;
 
 function record(method, path, body, status, data) {
   if (!LOGGED.test(path) && !(method === 'DELETE' && path.startsWith('/api/passkeys/'))) return;
-  const safe = body && body.inviteCode ? { ...body, inviteCode: '(가림)' } : body;
   $('log').textContent +=
     `${new Date().toISOString()}\n${method} ${path}\n` +
-    (safe ? `요청: ${JSON.stringify(safe)}\n` : '') +
+    (body ? `요청: ${JSON.stringify(body)}\n` : '') +
     `응답 ${status}: ${JSON.stringify(data)}\n\n`;
 }
 
@@ -277,9 +265,7 @@ $('logout').addEventListener('click', () => run(async () => {
 }));
 
 onSubmit('signup', async (form, values) => {
-  await createPasskey('/api/register/options', '/api/register/verify', { ...values, inviteCode });
-  inviteCode = null;
-  form.hidden = true;
+  await createPasskey('/api/register/options', '/api/register/verify', values);
   form.reset();
   await refresh();
   notice('계정과 패스키를 등록했습니다.');
@@ -299,6 +285,4 @@ onSubmit('add-item', async (form, values) => {
 });
 
 if (!window.PublicKeyCredential) notice('이 브라우저는 패스키를 지원하지 않습니다. 공개 영역은 그대로 볼 수 있습니다.');
-window.addEventListener('hashchange', takeInvite);
-takeInvite();
 refresh().catch(() => {}); // 로그인하지 않았으면 401 이며 잠긴 화면을 유지한다.
