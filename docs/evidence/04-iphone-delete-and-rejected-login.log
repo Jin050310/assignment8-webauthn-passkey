@@ -1,0 +1,48 @@
+2026-12-01T01:10:28.579Z
+POST /api/passkeys/options
+요청: {"passkeyName":"알레프2"}
+응답 200: {"flowId":"TvWglbMlCUJJwPuYUuCCflzU6dqi_xCz","options":{"challenge":"PVeKAYy5RfGXNW6uzesIGHSUkAMHGDsyf90Huw6pUUk","rp":{"name":"조정진 포트폴리오","id":"assignment8-webauthn-passkey.vercel.app"},"user":{"id":"dG8Mg9skv7YV9_KF-mpD6eC2aVjFJaxAmMH-sK5CInU","name":"user-j","displayName":"user-j"},"pubKeyCredParams":[{"alg":-48,"type":"public-key"},{"alg":-8,"type":"public-key"},{"alg":-7,"type":"public-key"},{"alg":-257,"type":"public-key"}],"timeout":60000,"attestation":"none","excludeCredentials":[{"id":"J8k1TjCotMHnL1D0Aeb6U-zlAW8","transports":["internal","hybrid"],"type":"public-key"}],"authenticatorSelection":{"residentKey":"required","userVerification":"required","requireResidentKey":true},"extensions":{"credProps":true},"hints":[]}}
+
+2026-12-01T01:10:54.261Z
+POST /api/register/cancel
+요청: {"flowId":"TvWglbMlCUJJwPuYUuCCflzU6dqi_xCz"}
+응답 200: {"ok":true}
+
+2026-12-01T01:10:56.870Z
+POST /api/passkeys/options
+요청: {"passkeyName":"알레프2"}
+응답 200: {"flowId":"tB4i04MeZLrF7OhoiKBB5kB5UhTiplaA","options":{"challenge":"Tot88uGKKH3xZUDlvyMejgIpKtLh3fLe_JcVvQfdjPc","rp":{"name":"조정진 포트폴리오","id":"assignment8-webauthn-passkey.vercel.app"},"user":{"id":"dG8Mg9skv7YV9_KF-mpD6eC2aVjFJaxAmMH-sK5CInU","name":"user-j","displayName":"user-j"},"pubKeyCredParams":[{"alg":-48,"type":"public-key"},{"alg":-8,"type":"public-key"},{"alg":-7,"type":"public-key"},{"alg":-257,"type":"public-key"}],"timeout":60000,"attestation":"none","excludeCredentials":[{"id":"J8k1TjCotMHnL1D0Aeb6U-zlAW8","transports":["internal","hybrid"],"type":"public-key"}],"authenticatorSelection":{"residentKey":"required","userVerification":"required","requireResidentKey":true},"extensions":{"credProps":true},"hints":[]}}
+
+2026-12-01T01:11:16.516Z
+POST /api/passkeys/verify
+요청: {"flowId":"tB4i04MeZLrF7OhoiKBB5kB5UhTiplaA","response":{"id":"RzOzJiFNyemB2-9CdMdEkg","rawId":"RzOzJiFNyemB2-9CdMdEkg","type":"public-key","clientExtensionResults":{},"response":{"clientDataJSON":"eyJ0eXBlIjoid2ViYXV0aG4uY3JlYXRlIiwiY2hhbGxlbmdlIjoiVG90ODh1R0tLSDN4WlVEbHZ5TWVqZ0lwS3RMaDNmTGVfSmNWdlFmZGpQYyIsIm9yaWdpbiI6Imh0dHBzOi8vYXNzaWdubWVudDgtd2ViYXV0aG4tcGFzc2tleS52ZXJjZWwuYXBwIiwiY3Jvc3NPcmlnaW4iOmZhbHNlfQ","attestationObject":"o2NmbXRkbm9uZWdhdHRTdG10oGhhdXRoRGF0YViU7wwdmlzgRnh41KZQqHdhhloBUXceBpSdliBoAWhROkhdAAAAAOqbjWZNAR0hPOS2tIy1ddQAEEczsyYhTcnpgdvvQnTHRJKlAQIDJiABIVggarC-zHZWpsMv6ry117MJAboNabmrXdru0266UO1kd2ciWCDiG-9iqUDxV1I2LlV2yGyuNksQZfpyQ2Nu81Dfr39xvg","transports":["internal","hybrid"]}}}
+응답 201: {"ok":true}
+
+2026-12-01T01:12:23.346Z
+POST /api/logout
+요청: {}
+응답 200: {"ok":true}
+
+2026-12-01T01:12:26.430Z
+POST /api/login/options
+요청: {}
+응답 200: {"flowId":"EDFxzxBo7m0QDvJ_A1fpRBo_KmA8RYBG","options":{"rpId":"assignment8-webauthn-passkey.vercel.app","challenge":"rk_Z-FvOjR2LVMSpf6YRTvbi5okGIAL5MEvhCrhAJjg","timeout":60000,"userVerification":"required"}}
+
+2026-12-01T01:12:31.348Z
+POST /api/login/verify
+요청: {"flowId":"EDFxzxBo7m0QDvJ_A1fpRBo_KmA8RYBG","response":{"id":"RzOzJiFNyemB2-9CdMdEkg","rawId":"RzOzJiFNyemB2-9CdMdEkg","type":"public-key","clientExtensionResults":{},"response":{"clientDataJSON":"eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoicmtfWi1Gdk9qUjJMVk1TcGY2WVJUdmJpNW9rR0lBTDVNRXZoQ3JoQUpqZyIsIm9yaWdpbiI6Imh0dHBzOi8vYXNzaWdubWVudDgtd2ViYXV0aG4tcGFzc2tleS52ZXJjZWwuYXBwIiwiY3Jvc3NPcmlnaW4iOmZhbHNlfQ","authenticatorData":"7wwdmlzgRnh41KZQqHdhhloBUXceBpSdliBoAWhROkgdAAAAAA","signature":"MEUCIQCUR49XFQNu8imeVvI_Ck5YbqeKLq009IEpGSuduWu-igIgDB6CES6lbrCSRqlnpr6EyPfrp2FqTO-PHKaBy0B6EMY","userHandle":"dG8Mg9skv7YV9_KF-mpD6eC2aVjFJaxAmMH-sK5CInU"}}}
+응답 200: {"ok":true,"username":"user-j"}
+
+2026-12-01T01:15:14.150Z
+DELETE /api/passkeys/RzOzJiFNyemB2-9CdMdEkg
+응답 200: {"ok":true,"signedOut":true}
+
+2026-12-01T01:15:16.714Z
+POST /api/login/options
+요청: {}
+응답 200: {"flowId":"K2OmbbuHGfYbCdUcxMn0mRb-BPsiv3vs","options":{"rpId":"assignment8-webauthn-passkey.vercel.app","challenge":"ukjaom5Q1lFVucTl1Zs7OspjgvA2bkjnliawxfvjlXU","timeout":60000,"userVerification":"required"}}
+
+2026-12-01T01:15:23.649Z
+POST /api/login/verify
+요청: {"flowId":"K2OmbbuHGfYbCdUcxMn0mRb-BPsiv3vs","response":{"id":"RzOzJiFNyemB2-9CdMdEkg","rawId":"RzOzJiFNyemB2-9CdMdEkg","type":"public-key","clientExtensionResults":{},"response":{"clientDataJSON":"eyJ0eXBlIjoid2ViYXV0aG4uZ2V0IiwiY2hhbGxlbmdlIjoidWtqYW9tNVExbEZWdWNUbDFaczdPc3BqZ3ZBMmJram5saWF3eGZ2amxYVSIsIm9yaWdpbiI6Imh0dHBzOi8vYXNzaWdubWVudDgtd2ViYXV0aG4tcGFzc2tleS52ZXJjZWwuYXBwIiwiY3Jvc3NPcmlnaW4iOmZhbHNlfQ","authenticatorData":"7wwdmlzgRnh41KZQqHdhhloBUXceBpSdliBoAWhROkgdAAAAAA","signature":"MEYCIQDbJt04YEG39Rnm39c85k03H8_661yfD39ucQe2PaJCMAIhAP8GCoX8UttoiutvRTyURolTvAu2Bc4h4DjG0gMNhzog","userHandle":"dG8Mg9skv7YV9_KF-mpD6eC2aVjFJaxAmMH-sK5CInU"}}}
+응답 401: {"error":"login_failed","message":"패스키를 확인하지 못했습니다."}

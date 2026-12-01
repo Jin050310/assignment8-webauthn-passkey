@@ -4,3 +4,4 @@ node_modules/
 .env*
 .vercel/
 .claude/
+CLAUDE.local.md
